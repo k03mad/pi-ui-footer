@@ -42,12 +42,7 @@ export const readSettings = async (): Promise<Settings> => {
     throw err;
   }
 
-  const section = record(JSON.parse(raw))['ui-footer'];
-
-  if (section === undefined) {
-    return defaults;
-  }
-
+  const {'ui-footer': section = {}} = record(JSON.parse(raw));
   const options = record(section);
   const settings = {...defaults};
 
