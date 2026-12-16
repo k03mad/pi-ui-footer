@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.4]
+
+### Changed
+
+- Context usage, cache hit rate, OpenAI quotas and DeepSeek balance now use the same dim text as speed and cost. Only warnings and errors stand out.
+
 ## [0.1.3]
 
 ### Changed

@@ -2,7 +2,7 @@ import type {Theme, ThemeColor} from '@earendil-works/pi-coding-agent';
 
 export const usageColor = (percent: number): ThemeColor => {
   if (percent < 70) {
-    return 'success';
+    return 'dim';
   }
 
   return percent < 90 ? 'warning' : 'error';

@@ -111,7 +111,7 @@ const tokens = (count: number): string => {
 
 const cacheColor = (rate: number): ThemeColor => {
   if (rate >= 90) {
-    return 'success';
+    return 'dim';
   }
 
   return rate >= 70 ? 'warning' : 'error';

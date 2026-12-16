@@ -32,7 +32,7 @@ const peakEnd = (now: number): string | undefined => {
 
 const balanceColor = (value: number): ThemeColor => {
   if (value > 30) {
-    return 'success';
+    return 'dim';
   }
 
   return value > 10 ? 'warning' : 'error';
