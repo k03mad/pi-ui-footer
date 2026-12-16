@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.5]
+
+### Changed
+
+- The Git branch and its icon now match the editor border color as the thinking level changes.
+
 ## [0.1.4]
 
 ### Changed

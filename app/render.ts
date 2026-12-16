@@ -57,7 +57,8 @@ const locationText = ({ctx, data, theme, settings}: Footer): string => {
 
   if (branch) {
     const icon = settings.branchIcon ? `${settings.branchIcon} ` : '';
-    parts.push(theme.fg('accent', icon + replaceControlCharacters(branch)));
+    const color = theme.getThinkingBorderColor(ctx.thinkingLevel ?? 'off');
+    parts.push(color(icon + replaceControlCharacters(branch)));
   }
 
   const cwd = ctx.sessionManager.getCwd();
