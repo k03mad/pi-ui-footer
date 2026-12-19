@@ -24,7 +24,7 @@ Only one extension can control Pi’s footer at a time. **Provider lookups are o
 - **Top left:** Git branch and a link to the session directory. The default branch icon `` needs a Nerd Font. Set `branchIcon` to `"⑂"` or `""` to replace or remove it.
 - **Top right:** provider when more than one is available, model ID, `fast` when [Pi OpenAI Fast](https://github.com/k03mad/pi-openai-fast/blob/master/README.md) is active, and the thinking level for reasoning models.
 - **Bottom left:** context used and window size, cache hit rate (`ch`), output tokens per second (`tps`), then statuses from other extensions.
-- **Bottom right:** provider usage or balance and estimated session cost. A zero cost is hidden. On subscriptions, the estimate isn’t a separate bill.
+- **Bottom right:** provider usage or balance and estimated session cost. On subscriptions, the estimate isn’t a separate bill.
 
 Cache hit rate and speed refer to the last assistant response on the current session branch. Cost covers the whole session, including other branches, compactions and tool costs reported by Pi.
 
@@ -56,14 +56,14 @@ To override the defaults below, add the options you want to `~/.pi/agent/ext-con
 
 The footer checks only the active model, at most once every 30 seconds per provider and model within a session. If a lookup fails, the last reading appears dimmed. Without a previous reading, nothing is shown.
 
-- **OpenAI subscription:** `23%/3h12m • 78%/4d7h` means **used** quota and time until reset for each active window, usually five hours and one week. The footer calls `chatgpt.com/backend-api/wham/usage` with Pi’s `openai-codex` OAuth credentials. For `openai` with ChatGPT sign-in it also checks `usage/chatpass/apps` for a matching app on the signed-in Codex account. This requires both sign-ins. The direct OpenAI token is not sent to ChatGPT. These endpoints can change. API-key sessions don’t trigger a lookup.
+- **OpenAI subscription:** `23%/3h12m • 78%/4d7h` means **used** quota and time until reset for each active window, usually five hours and one week. The footer calls `chatgpt.com/backend-api/wham/usage` with Pi’s `openai-codex` OAuth credentials. For `openai` with ChatGPT sign-in it also checks `usage/chatpass/apps` for a matching app on the signed-in Codex account. This requires both sign-ins. The direct OpenAI token is not sent to ChatGPT. API-key sessions don’t trigger a lookup.
 - **DeepSeek:** `peak • until 13:00 • ¥123.45` shows when peak pricing ends in your local time and the account balance from `api.deepseek.com/user/balance`. Outside peak hours only the balance appears. The [peak schedule](https://api-docs.deepseek.com/quick_start/pricing/) is Monday–Friday, 01:00–04:00 and 06:00–10:00 UTC. The indicator doesn’t account for Chinese public holidays.
 
-The footer uses Pi’s model registry, checks the configured and resolved API origins and rejects redirects. It doesn’t send prompts, file paths or session data. Disabled lookups skip credential resolution as well as requests. Invalid settings disable both lookups until fixed.
+The footer doesn’t send prompts, file paths or session data. Invalid settings disable both lookups until fixed.
 
 ## Extension statuses
 
-Use `ctx.ui.setStatus(key, text)` as usual. Two reserved keys let extensions add formatted text elsewhere:
+Extensions can use two reserved keys with `ctx.ui.setStatus(key, text)`:
 
 - `ui-footer:location` replaces the branch and directory.
 - `ui-footer:usage` adds a reading before the session cost.

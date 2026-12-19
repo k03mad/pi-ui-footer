@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.9]
+
+### Changed
+
+- Shortened the README sections on costs and provider lookups and reduced the screenshot size.
+
 ## [0.1.8]
 
 ### Changed
