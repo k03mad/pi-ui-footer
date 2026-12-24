@@ -9,7 +9,7 @@
 
 See your Git branch, model, context usage and generation speed in two lines at the bottom of [Pi](https://pi.dev).
 
-![Pi footer showing the checkout branch, model, context usage, cache hit rate, generation speed, subscription limits and session cost](https://raw.githubusercontent.com/k03mad/pi-ui-footer/master/screenshot.svg)
+![Pi footer showing the checkout branch, Git changes, model, context usage, cache hit rate, generation speed, subscription limits and session cost](https://raw.githubusercontent.com/k03mad/pi-ui-footer/master/screenshot.svg)
 
 ## Install
 

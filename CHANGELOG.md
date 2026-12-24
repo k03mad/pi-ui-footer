@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.1]
+
+### Fixed
+
+- Background Git checks no longer run the repository’s `core.fsmonitor` hook.
+
+### Changed
+
+- The screenshot now shows added lines, removed lines and untracked files next to the branch.
+
 ## [0.2.0]
 
 ### Added

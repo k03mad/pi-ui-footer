@@ -1,5 +1,7 @@
 import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 
+const options = ['--no-optional-locks', '-c', 'core.fsmonitor=false'];
+
 export const readGitChanges = async (
   pi: ExtensionAPI,
   cwd: string,
@@ -8,7 +10,7 @@ export const readGitChanges = async (
   const git = async (...args: string[]): Promise<string> => {
     signal.throwIfAborted();
 
-    const result = await pi.exec('git', ['--no-optional-locks', ...args], {
+    const result = await pi.exec('git', [...options, ...args], {
       cwd,
       signal,
       timeout: 5000,
