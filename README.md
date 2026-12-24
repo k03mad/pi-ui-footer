@@ -21,7 +21,7 @@ Only one extension can control Pi’s footer at a time. **Provider lookups are o
 
 ## Reading the footer
 
-- **Top left:** Git branch and a link to the session directory. The default branch icon `` needs a Nerd Font. Set `branchIcon` to `"⑂"` or `""` to replace or remove it.
+- **Top left:** Git branch, local changes and a link to the session directory. `+124 -32 ?2` means 124 lines added and 32 removed since `HEAD`, plus two untracked files. `*` marks tracked changes with no line counts, such as a rename. The default branch icon `` needs a Nerd Font. Set `branchIcon` to `"⑂"` or `""` to replace or remove it.
 - **Top right:** provider when more than one is available, model ID, `fast` when [Pi OpenAI Fast](https://github.com/k03mad/pi-openai-fast/blob/master/README.md) is active, and the thinking level for reasoning models.
 - **Bottom left:** context used and window size, cache hit rate (`ch`), output tokens per second (`tps`), then statuses from other extensions.
 - **Bottom right:** provider usage or balance and estimated session cost. On subscriptions, the estimate isn’t a separate bill.

@@ -1,18 +1,21 @@
-import type {ExtensionAPI, ExtensionContext} from '@earendil-works/pi-coding-agent';
+import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 
 import {defaults, readSettings} from './app/config.ts';
+import {readGitChanges} from './app/git.ts';
 import {createMetricsReader} from './app/metrics.ts';
 import {renderFooter} from './app/render.ts';
 import {createUsage} from './app/usage.ts';
 
 export default function uiFooter(pi: ExtensionAPI): void {
   let usage: ReturnType<typeof createUsage> | undefined;
+  let refreshChanges: (() => void) | undefined;
   let streamStarted: number | undefined;
   let measureSpeed = false;
 
   const dispose = (): void => {
     usage?.dispose();
     usage = undefined;
+    refreshChanges = undefined;
     streamStarted = undefined;
     measureSpeed = false;
   };
@@ -35,7 +38,39 @@ export default function uiFooter(pi: ExtensionAPI): void {
 
     ctx.ui.setFooter((tui, _theme, data) => {
       const redraw = (): void => tui.requestRender();
-      const unsubscribe = data.onBranchChange(redraw);
+      let changes = '';
+      let request: AbortController | undefined;
+      let timer: NodeJS.Timeout | undefined;
+
+      const updateChanges = async (): Promise<void> => {
+        request?.abort();
+
+        if (!data.getGitBranch()) {
+          return;
+        }
+
+        request = new AbortController();
+        const {signal} = request;
+        const next = await readGitChanges(pi, ctx.cwd, signal).catch(() => '');
+
+        if (!signal.aborted && next !== changes) {
+          changes = next;
+          redraw();
+        }
+      };
+
+      if (settings.showBranch && ctx.isProjectTrusted() && data.getGitBranch()) {
+        refreshChanges = updateChanges;
+        timer = setInterval(refreshChanges, 60_000).unref();
+        refreshChanges();
+      }
+
+      const unsubscribe = data.onBranchChange(() => {
+        changes = '';
+        refreshChanges?.();
+        redraw();
+      });
+
       let metrics = createMetricsReader();
       const provider = createUsage(settings, redraw);
       usage = provider;
@@ -45,6 +80,8 @@ export default function uiFooter(pi: ExtensionAPI): void {
       return {
         dispose(): void {
           unsubscribe();
+          clearInterval(timer);
+          request?.abort();
 
           if (usage === provider) {
             dispose();
@@ -62,6 +99,7 @@ export default function uiFooter(pi: ExtensionAPI): void {
               data,
               theme,
               settings,
+              changes,
               metrics: metrics(ctx),
               usage: provider.render(theme),
             });
@@ -95,9 +133,12 @@ export default function uiFooter(pi: ExtensionAPI): void {
     return streamDurationMs > 0 ? {message: {...message, streamDurationMs}} : undefined;
   });
 
-  const refresh = (_event: unknown, ctx: ExtensionContext): void => usage?.refresh(ctx);
-  pi.on('model_select', refresh);
-  pi.on('agent_settled', refresh);
+  pi.on('model_select', (_event, ctx) => usage?.refresh(ctx));
+
+  pi.on('agent_settled', (_event, ctx) => {
+    usage?.refresh(ctx);
+    refreshChanges?.();
+  });
 
   pi.on('session_shutdown', (_event, ctx) => {
     if (usage) {

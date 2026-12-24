@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.0]
+
+### Added
+
+- The Git branch now shows lines added, lines removed and untracked files in the branch color.
+
+### Changed
+
+- Each footer line now gives unused space to the longer side before truncating text, with at least two spaces between sides.
+
 ## [0.1.9]
 
 ### Changed

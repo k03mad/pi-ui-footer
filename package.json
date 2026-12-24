@@ -1,6 +1,6 @@
 {
   "name": "@k03mad/pi-ui-footer",
-  "version": "0.1.9",
+  "version": "0.2.0",
   "description": "A two-line Pi footer with Git branch, context, cache hits, generation speed, cost and optional OpenAI and DeepSeek usage",
   "keywords": [
     "footer",

@@ -29,6 +29,7 @@ interface Footer {
   data: ReadonlyFooterDataProvider;
   theme: Theme;
   settings: Settings;
+  changes: string;
   metrics: Metrics;
   usage: string;
 }
@@ -45,7 +46,7 @@ const directory = (cwd: string): string => {
   return relative ? `~${path.sep}${relative}` : '~';
 };
 
-const locationText = ({ctx, data, theme, settings}: Footer): string => {
+const locationText = ({ctx, data, theme, settings, changes}: Footer): string => {
   const override = statusText(data.getExtensionStatuses().get(locationKey));
 
   if (override) {
@@ -58,7 +59,8 @@ const locationText = ({ctx, data, theme, settings}: Footer): string => {
   if (branch) {
     const icon = settings.branchIcon ? `${settings.branchIcon} ` : '';
     const color = theme.getThinkingBorderColor(ctx.thinkingLevel ?? 'off');
-    parts.push(color(icon + replaceControlCharacters(branch)));
+    const name = icon + replaceControlCharacters(branch);
+    parts.push(color(changes ? `${name} ${changes}` : name));
   }
 
   const cwd = ctx.sessionManager.getCwd();
@@ -160,8 +162,9 @@ const usageText = ({data, theme, settings, metrics, usage}: Footer): string => {
 };
 
 const align = (width: number, left: string, right: string, theme: Theme): string => {
-  const overlap = left && right && visibleWidth(left) + visibleWidth(right) + 1 > width;
-  const limit = overlap ? Math.max(0, Math.floor((width - 1) / 2)) : width;
+  const available = left && right ? Math.max(0, width - 2) : width;
+  const shorter = Math.min(visibleWidth(left), visibleWidth(right));
+  const limit = Math.max(Math.floor(available / 2), available - shorter);
   const ellipsis = theme.fg('dim', '…');
   const start = truncateToWidth(left, limit, ellipsis);
   const end = truncateToWidth(right, limit, ellipsis);
