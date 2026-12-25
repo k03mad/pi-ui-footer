@@ -85,7 +85,7 @@ export default function uiFooter(pi: ExtensionAPI): void {
       let prepared: {width: number; line: string} | undefined;
 
       // Pi renders the editor before the footer. Consume the paired line only once.
-      const unsubscribeBorder = pi.events.on('ui-timer:bottom-border', event => {
+      const unsubscribeBorder = pi.events.on('ui-editor:bottom-border', event => {
         const {width, place} = event as BorderSlot;
         prepared = {width, line: renderHeader(width, header(), place)};
       });

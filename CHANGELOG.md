@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.0]
+
+### Changed
+
+- **Breaking:** Moving the branch and local changes to the editor border now requires `@k03mad/pi-ui-editor` 0.5.0 or later instead of `@k03mad/pi-ui-timer`.
+
 ## [0.3.0]
 
 ### Added
