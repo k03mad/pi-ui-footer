@@ -26,6 +26,8 @@ Only one extension can control Pi’s footer at a time. **Provider lookups are o
 - **Bottom left:** context used and window size, cache hit rate (`ch`), output tokens per second (`tps`), then statuses from other extensions.
 - **Bottom right:** provider usage or balance and estimated session cost. On subscriptions, the estimate isn’t a separate bill.
 
+When [Pi UI Timer](https://github.com/k03mad/pi-ui-timer) controls the editor and the top line is too long, the branch and changes move to the editor’s bottom border. The directory stays in the footer.
+
 Cache hit rate and speed refer to the last assistant response on the current session branch. Cost covers the whole session, including other branches, compactions and tool costs reported by Pi.
 
 ## Configuration
@@ -67,5 +69,7 @@ Extensions can use two reserved keys with `ctx.ui.setStatus(key, text)`:
 
 - `ui-footer:location` replaces the branch and directory.
 - `ui-footer:usage` adds a reading before the session cost.
+
+To let the branch move independently, emit `ui-footer:location-parts` on `pi.events` before setting `ui-footer:location`. Pass `{text, branch, directory}` where `text` matches the full status and the other two strings can contain hyperlinks but no colors.
 
 Clear a status by passing `undefined`. These two keys and `openai-fast` are handled separately from `showExtensionStatuses`.

@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.0]
+
+### Added
+
+- With Pi UI Timer 0.4.0 or later, the branch and local changes move to the editor’s bottom border when the top footer line is too long. They return when the line fits again.
+
 ## [0.2.1]
 
 ### Fixed

@@ -3,10 +3,16 @@ import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 import {defaults, readSettings} from './app/config.ts';
 import {readGitChanges} from './app/git.ts';
 import {createMetricsReader} from './app/metrics.ts';
-import {renderFooter} from './app/render.ts';
+import {type Header, type LocationParts, renderFooter, renderHeader} from './app/render.ts';
 import {createUsage} from './app/usage.ts';
 
+interface BorderSlot {
+  width: number;
+  place: (text: string) => boolean;
+}
+
 export default function uiFooter(pi: ExtensionAPI): void {
+  let location: LocationParts | undefined;
   let usage: ReturnType<typeof createUsage> | undefined;
   let refreshChanges: (() => void) | undefined;
   let streamStarted: number | undefined;
@@ -19,6 +25,10 @@ export default function uiFooter(pi: ExtensionAPI): void {
     streamStarted = undefined;
     measureSpeed = false;
   };
+
+  pi.events.on('ui-footer:location-parts', value => {
+    location = value as LocationParts | undefined;
+  });
 
   pi.on('session_start', async (_event, ctx) => {
     dispose();
@@ -71,6 +81,15 @@ export default function uiFooter(pi: ExtensionAPI): void {
         redraw();
       });
 
+      const header = (): Header => ({ctx, data, theme: ctx.ui.theme, settings, changes, location});
+      let prepared: {width: number; line: string} | undefined;
+
+      // Pi renders the editor before the footer. Consume the paired line only once.
+      const unsubscribeBorder = pi.events.on('ui-timer:bottom-border', event => {
+        const {width, place} = event as BorderSlot;
+        prepared = {width, line: renderHeader(width, header(), place)};
+      });
+
       let metrics = createMetricsReader();
       const provider = createUsage(settings, redraw);
       usage = provider;
@@ -80,6 +99,7 @@ export default function uiFooter(pi: ExtensionAPI): void {
       return {
         dispose(): void {
           unsubscribe();
+          unsubscribeBorder();
           clearInterval(timer);
           request?.abort();
 
@@ -92,17 +112,14 @@ export default function uiFooter(pi: ExtensionAPI): void {
         },
         render(width): string[] {
           try {
-            const {theme} = ctx.ui;
+            const first = prepared?.width === width ? prepared.line : undefined;
+            prepared = undefined;
 
-            return renderFooter(width, {
-              ctx,
-              data,
-              theme,
-              settings,
-              changes,
-              metrics: metrics(ctx),
-              usage: provider.render(theme),
-            });
+            return renderFooter(
+              width,
+              {...header(), metrics: metrics(ctx), usage: provider.render(ctx.ui.theme)},
+              first,
+            );
           } catch {
             ctx.ui.setFooter(undefined);
             return [];

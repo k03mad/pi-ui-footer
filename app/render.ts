@@ -24,19 +24,32 @@ const usageKey = 'ui-footer:usage';
 const fastKey = 'openai-fast';
 const reserved = new Set([locationKey, usageKey, fastKey]);
 
-interface Footer {
+interface Location {
+  branch: string;
+  directory: string;
+}
+
+export interface LocationParts extends Location {
+  text: string;
+}
+
+export interface Header {
   ctx: ExtensionContext;
   data: ReadonlyFooterDataProvider;
   theme: Theme;
   settings: Settings;
   changes: string;
+  location: LocationParts | undefined;
+}
+
+interface Footer extends Header {
   metrics: Metrics;
   usage: string;
 }
 
 const statusText = (text = ''): string => text.replaceAll(/[\r\n\t]+/gu, ' ').trim();
 
-const directory = (cwd: string): string => {
+const directoryLabel = (cwd: string): string => {
   const relative = path.relative(homedir(), cwd);
 
   if (relative === '..' || relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
@@ -46,34 +59,36 @@ const directory = (cwd: string): string => {
   return relative ? `~${path.sep}${relative}` : '~';
 };
 
-const locationText = ({ctx, data, theme, settings, changes}: Footer): string => {
-  const override = statusText(data.getExtensionStatuses().get(locationKey));
+const locationText = (header: Header): Location => {
+  const {ctx, data, theme, settings, changes, location} = header;
+  const override = data.getExtensionStatuses().get(locationKey);
 
-  if (override) {
-    return override;
+  if (override && location?.text === override) {
+    return {
+      branch: statusText(location.branch),
+      directory: theme.fg('dim', statusText(location.directory)),
+    };
   }
 
-  const parts: string[] = [];
-  const branch = settings.showBranch && data.getGitBranch();
+  const text = statusText(override);
 
-  if (branch) {
-    const icon = settings.branchIcon ? `${settings.branchIcon} ` : '';
-    const color = theme.getThinkingBorderColor(ctx.thinkingLevel ?? 'off');
-    const name = icon + replaceControlCharacters(branch);
-    parts.push(color(changes ? `${name} ${changes}` : name));
+  if (text) {
+    return {branch: '', directory: text};
   }
 
+  const name = settings.showBranch && data.getGitBranch();
+  const icon = settings.branchIcon ? `${settings.branchIcon} ` : '';
+  const branch = name ? icon + replaceControlCharacters(name) : '';
   const cwd = ctx.sessionManager.getCwd();
+  const label = settings.showDirectory && cwd ? replaceControlCharacters(directoryLabel(cwd)) : '';
 
-  if (settings.showDirectory && cwd) {
-    const label = replaceControlCharacters(directory(cwd));
-    parts.push(theme.fg('dim', hyperlink(label, pathToFileURL(cwd).href)));
-  }
-
-  return parts.join(' ');
+  return {
+    branch: branch && changes ? `${branch} ${changes}` : branch,
+    directory: label ? theme.fg('dim', hyperlink(label, pathToFileURL(cwd).href)) : '',
+  };
 };
 
-const modelText = ({ctx, data, theme, settings}: Footer): string => {
+const modelText = ({ctx, data, theme, settings}: Header): string => {
   const {model, thinkingLevel = 'off'} = ctx;
   const parts: string[] = [];
 
@@ -161,8 +176,10 @@ const usageText = ({data, theme, settings, metrics, usage}: Footer): string => {
   return parts.filter(Boolean).join(separator(theme));
 };
 
+const gap = 2;
+
 const align = (width: number, left: string, right: string, theme: Theme): string => {
-  const available = left && right ? Math.max(0, width - 2) : width;
+  const available = left && right ? Math.max(0, width - gap) : width;
   const shorter = Math.min(visibleWidth(left), visibleWidth(right));
   const limit = Math.max(Math.floor(available / 2), available - shorter);
   const ellipsis = theme.fg('dim', '…');
@@ -176,7 +193,22 @@ const align = (width: number, left: string, right: string, theme: Theme): string
   return start + ' '.repeat(Math.max(0, width - visibleWidth(start) - visibleWidth(end))) + end;
 };
 
-export const renderFooter = (width: number, footer: Footer): string[] => [
-  align(width, locationText(footer), modelText(footer), footer.theme),
+export const renderHeader = (
+  width: number,
+  header: Header,
+  place?: (text: string) => boolean,
+): string => {
+  const {branch, directory} = locationText(header);
+  const right = modelText(header);
+  const color = header.theme.getThinkingBorderColor(header.ctx.thinkingLevel ?? 'off');
+  const left = [branch && color(branch), directory].filter(Boolean).join(' ');
+  const overflow = visibleWidth(left) + (right ? gap + visibleWidth(right) : 0) > width;
+
+  const moved = branch && overflow && place?.(branch);
+  return align(width, moved ? directory : left, right, header.theme);
+};
+
+export const renderFooter = (width: number, footer: Footer, first?: string): string[] => [
+  first ?? renderHeader(width, footer),
   align(width, statsText(footer), usageText(footer), footer.theme),
 ];
