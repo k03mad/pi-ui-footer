@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.1]
+
+### Changed
+
+- The DeepSeek peak pricing label now reads `peak until 07:00` without a separator before the local end time.
+
 ## [0.4.0]
 
 ### Changed

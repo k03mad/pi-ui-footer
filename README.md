@@ -59,7 +59,7 @@ To override the defaults below, add the options you want to `~/.pi/agent/ext-con
 The footer checks only the active model, at most once every 30 seconds per provider and model within a session. If a lookup fails, the last reading appears dimmed. Without a previous reading, nothing is shown.
 
 - **OpenAI subscription:** `23%/3h12m • 78%/4d7h` means **used** quota and time until reset for each active window, usually five hours and one week. The footer calls `chatgpt.com/backend-api/wham/usage` with Pi’s `openai-codex` OAuth credentials. For `openai` with ChatGPT sign-in it also checks `usage/chatpass/apps` for a matching app on the signed-in Codex account. This requires both sign-ins. The direct OpenAI token is not sent to ChatGPT. API-key sessions don’t trigger a lookup.
-- **DeepSeek:** `peak • until 13:00 • ¥123.45` shows when peak pricing ends in your local time and the account balance from `api.deepseek.com/user/balance`. Outside peak hours only the balance appears. The [peak schedule](https://api-docs.deepseek.com/quick_start/pricing/) is Monday–Friday, 01:00–04:00 and 06:00–10:00 UTC. The indicator doesn’t account for Chinese public holidays.
+- **DeepSeek:** `peak until 13:00 • ¥123.45` shows when peak pricing ends in your local time and the account balance from `api.deepseek.com/user/balance`. Outside peak hours only the balance appears. The [peak schedule](https://api-docs.deepseek.com/quick_start/pricing/) is Monday–Friday, 01:00–04:00 and 06:00–10:00 UTC. The indicator doesn’t account for Chinese public holidays.
 
 The footer doesn’t send prompts, file paths or session data. Invalid settings disable both lookups until fixed.
 

@@ -77,10 +77,6 @@ export const loadDeepseek: LoadUsage = async (registry, model, signal) => {
     const text = balances.map(balance => theme.fg(balance.color, balance.text)).join(' ');
     const end = peakEnd(now);
 
-    return end
-      ? [theme.fg('warning', 'peak'), theme.fg('warning', `until ${end}`), text].join(
-          separator(theme),
-        )
-      : text;
+    return end ? [theme.fg('warning', `peak until ${end}`), text].join(separator(theme)) : text;
   };
 };
