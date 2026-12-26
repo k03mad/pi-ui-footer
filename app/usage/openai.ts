@@ -1,4 +1,5 @@
-import {separator, usageColor, type UsageDisplay} from './format.ts';
+import {separator, usageColor, type UsageDisplay} from '../lib/format.ts';
+
 import {
   credentials,
   fetchJson,

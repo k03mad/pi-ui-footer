@@ -1,6 +1,6 @@
 import type {ExtensionContext} from '@earendil-works/pi-coding-agent';
 
-import type {UsageDisplay} from './format.ts';
+import type {UsageDisplay} from '../lib/format.ts';
 
 export type Model = NonNullable<ExtensionContext['model']>;
 export type Registry = ExtensionContext['modelRegistry'];

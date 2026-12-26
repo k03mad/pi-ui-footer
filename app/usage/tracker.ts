@@ -2,9 +2,10 @@ import {stripVTControlCharacters} from 'node:util';
 
 import type {ExtensionContext, Theme} from '@earendil-works/pi-coding-agent';
 
-import type {Settings} from './config.ts';
+import type {Settings} from '../lib/config.ts';
+import type {UsageDisplay} from '../lib/format.ts';
+
 import {loadDeepseek} from './deepseek.ts';
-import type {UsageDisplay} from './format.ts';
 import {loadOpenai} from './openai.ts';
 import type {LoadUsage, Model} from './request.ts';
 

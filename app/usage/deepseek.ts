@@ -1,6 +1,7 @@
 import type {ThemeColor} from '@earendil-works/pi-coding-agent';
 
-import {separator} from './format.ts';
+import {separator} from '../lib/format.ts';
+
 import {credentials, fetchJson, type LoadUsage} from './request.ts';
 
 const origin = 'https://api.deepseek.com';

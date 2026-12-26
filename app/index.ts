@@ -1,10 +1,10 @@
 import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 
-import {defaults, readSettings} from './app/config.ts';
-import {readGitChanges} from './app/git.ts';
-import {createMetricsReader} from './app/metrics.ts';
-import {type Header, type LocationParts, renderFooter, renderHeader} from './app/render.ts';
-import {createUsage} from './app/usage.ts';
+import {defaults, readSettings} from './lib/config.ts';
+import {readGitChanges} from './lib/git.ts';
+import {createMetricsReader} from './lib/metrics.ts';
+import {type Header, type LocationParts, renderFooter, renderHeader} from './lib/render.ts';
+import {createUsage} from './usage/tracker.ts';
 
 interface BorderSlot {
   width: number;

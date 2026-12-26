@@ -1,6 +1,6 @@
 import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 
-import {separator, usageColor} from '../app/format.ts';
+import {separator, usageColor} from '../app/lib/format.ts';
 
 export default (pi: ExtensionAPI): void => {
   pi.on('session_start', (_event, ctx) => {
