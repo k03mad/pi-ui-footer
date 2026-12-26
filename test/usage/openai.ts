@@ -47,11 +47,28 @@ test('prefers named limits, rounds remaining time and stops displaying expired w
 
 test('never sends direct credentials to the usage service and requires an unambiguous linked app', async t => {
   const app = {id: client.client_id};
-  const calls = responses(t, {items: [app, app]}, {items: [app]}, {rate_limit: limits});
+  const other = {id: 'oaiapp_other'};
+
+  const calls = responses(
+    t,
+    {items: [other]},
+    {items: [app, app]},
+    {items: [other, app]},
+    {rate_limit: limits},
+    {items: [app]},
+    {rate_limit: limits},
+  );
+
   const reg = registry(account, token(client));
   assert.equal(await loadOpenai(reg, direct, t.signal), undefined);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0]?.url ?? '', /\/usage\/chatpass\/apps$/u);
+  assert.equal(await loadOpenai(reg, direct, t.signal), undefined);
+  assert.equal(calls.length, 2);
   assert.ok(await loadOpenai(reg, direct, t.signal));
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 4);
+  assert.ok(await loadOpenai(reg, direct, t.signal));
+  assert.equal(calls.length, 6);
 
   for (const request of calls) {
     assert.equal(request.headers.get('authorization'), `Bearer ${account}`);

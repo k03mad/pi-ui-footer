@@ -10,7 +10,7 @@ import type {ExtensionAPI} from '@earendil-works/pi-coding-agent';
 import footer from '../app/index.ts';
 import {defaults, readSettings} from '../app/lib/config.ts';
 
-import {theme} from './helpers.ts';
+import {codex, deepseek, registry, responses, theme} from './helpers.ts';
 
 test('validates display options and isolates malformed settings before enabling requests', async t => {
   const root = await mkdtemp(path.join(tmpdir(), 'footer-'));
@@ -31,6 +31,55 @@ test('validates display options and isolates malformed settings before enabling 
   await rm(file);
   await mkdir(file);
   await assert.rejects(readSettings(), {code: 'EISDIR'});
+});
+
+test('blocks provider requests on invalid or disabled settings even with available credentials', async t => {
+  const root = await mkdtemp(path.join(tmpdir(), 'footer-'));
+  t.after(() => rm(root, {recursive: true, force: true}));
+  const env = {...process.env};
+  delete env['PI_OFFLINE'];
+  t.mock.property(process, 'env', {...env, PI_CODING_AGENT_DIR: root});
+  const calls = responses(t, {balance_infos: []}, {rate_limit: {}});
+  const on = t.mock.fn();
+  footer({on, events: {on: () => t.mock.fn()}} as unknown as ExtensionAPI);
+
+  const disabled = JSON.stringify({
+    'ui-footer': {showDeepseekBalance: false, showOpenaiUsage: false},
+  });
+
+  for (const raw of ['{', disabled, '{}']) {
+    await writeFile(path.join(root, 'ext-config.json'), raw);
+    const notify = t.mock.fn();
+    const setFooter = t.mock.fn();
+
+    const ctx = {
+      mode: 'tui',
+      hasUI: true,
+      model: deepseek,
+      modelRegistry: registry(),
+      ui: {notify, setFooter},
+      isProjectTrusted: (): boolean => false,
+    };
+
+    const emit = (key: string): unknown =>
+      on.mock.calls.find(c => c.arguments[0] === key)?.arguments[1]({}, ctx);
+
+    await emit('session_start');
+    assert.equal(notify.mock.callCount(), raw === '{' ? 1 : 0);
+    const create = setFooter.mock.calls[0]?.arguments[0];
+    const view = create({requestRender: t.mock.fn()}, theme, {onBranchChange: () => t.mock.fn()});
+
+    try {
+      await setImmediate();
+      assert.equal(calls.length, raw === '{}' ? 1 : 0);
+      ctx.model = codex;
+      emit('model_select');
+      await setImmediate();
+      assert.equal(calls.length, raw === '{}' ? 2 : 0);
+    } finally {
+      view.dispose();
+    }
+  }
 });
 
 test('handles branch changes, pairs editor and footer rendering, records stream duration and disposes listeners', async t => {

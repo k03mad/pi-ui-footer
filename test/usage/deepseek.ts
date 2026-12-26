@@ -6,26 +6,37 @@ import {deepseek, registry, responses, theme} from '../helpers.ts';
 
 const balance = (currency: string, total: string): object => ({currency, total_balance: total});
 
-test('formats positive balances with weekday peak windows and skips missing or unavailable accounts', async t => {
-  const calls = responses(
+test('distinguishes missing balances from zero and shows debts even when unavailable', async t => {
+  responses(
     t,
     {is_available: false},
-    {balance_infos: [balance('USD', '0')]},
-    {
-      balance_infos: [
-        balance('USD', '3.126'),
-        balance('CNY', '8'),
-        balance('CNY', '14'),
-        balance('CNY', '40'),
-        balance('JPY', '30'),
-      ],
-    },
+    {balance_infos: []},
+    {is_available: false, balance_infos: [balance('USD', '0')]},
+    {is_available: false, balance_infos: [balance('USD', '-1.25'), balance('CNY', '0.002')]},
   );
 
-  assert.equal(await loadDeepseek(registry(''), deepseek, t.signal), undefined);
+  assert.equal(await loadDeepseek(registry(), deepseek, t.signal), undefined);
   assert.equal(await loadDeepseek(registry(), deepseek, t.signal), undefined);
   const zero = await loadDeepseek(registry(), deepseek, t.signal);
   assert.equal(zero?.(theme, 0), 'ds bal: 0');
+  const display = await loadDeepseek(registry(), deepseek, t.signal);
+  const fg = t.mock.method(theme, 'fg');
+  assert.equal(display?.(theme, 0), '-$1.25 ¥0.002');
+  assert.deepEqual(fg.mock.calls[0]?.arguments, ['error', '-$1.25']);
+});
+
+test('formats positive balances with weekday peak windows and skips missing credentials', async t => {
+  const calls = responses(t, {
+    balance_infos: [
+      balance('USD', '3.126'),
+      balance('CNY', '8'),
+      balance('CNY', '14'),
+      balance('CNY', '40'),
+      balance('JPY', '30'),
+    ],
+  });
+
+  assert.equal(await loadDeepseek(registry(''), deepseek, t.signal), undefined);
   const display = await loadDeepseek(registry(), deepseek, t.signal);
   assert.ok(display);
   const expected = '$3.13 ¥8 ¥14 ¥40 JPY 30';
@@ -36,7 +47,7 @@ test('formats positive balances with weekday peak windows and skips missing or u
     assert.match(display(theme, Date.UTC(2026, 0, 5, hour)), /peak until/u);
   }
 
-  assert.equal(calls.length, 3);
+  assert.equal(calls.length, 1);
 });
 
 test('rejects invalid provider currency or values', async t => {

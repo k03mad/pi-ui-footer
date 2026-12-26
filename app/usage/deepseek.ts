@@ -7,8 +7,7 @@ import {credentials, fetchJson, type LoadUsage} from './request.ts';
 const origin = 'https://api.deepseek.com';
 
 interface Balance {
-  is_available?: boolean;
-  balance_infos: {currency: string; total_balance: string}[];
+  balance_infos?: {currency: string; total_balance: string}[];
 }
 
 const peakEnd = (now: number): string | undefined => {
@@ -48,7 +47,7 @@ export const loadDeepseek: LoadUsage = async (registry, model, signal) => {
 
   const data = await fetchJson<Balance>(`${origin}/user/balance`, key, signal);
 
-  if (data.is_available === false) {
+  if (!data.balance_infos?.length) {
     return;
   }
 
@@ -61,12 +60,14 @@ export const loadDeepseek: LoadUsage = async (registry, model, signal) => {
       throw new Error('Invalid balance');
     }
 
-    if (value <= 0) {
+    if (value === 0) {
       return [];
     }
 
-    const text = `${symbols[currency] ?? `${currency} `}${Number(value.toFixed(2))}`;
-    const color: ThemeColor = currency === 'CNY' ? balanceColor(value) : 'dim';
+    const symbol = symbols[currency] ?? `${currency} `;
+    const rounded = Number(Math.abs(value).toFixed(2));
+    const text = `${value < 0 ? '-' : ''}${symbol}${rounded || Math.abs(value)}`;
+    const color: ThemeColor = currency === 'CNY' || value < 0 ? balanceColor(value) : 'dim';
     return [{text, color}];
   });
 

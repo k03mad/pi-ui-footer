@@ -15,7 +15,9 @@ test('caches by model, keeps stale data on refresh errors and respects offline m
   let now = 0;
   t.mock.method(performance, 'now', () => now);
 
-  const calls = responses(t, {balance_infos: []}, new Response(null, {status: 503}), {
+  const zero = {balance_infos: [{currency: 'USD', total_balance: '0'}]};
+
+  const calls = responses(t, zero, new Response(null, {status: 503}), {
     rate_limit: {primary_window: {used_percent: 51, reset_after_seconds: 300}},
   });
 
@@ -55,7 +57,7 @@ test('marks a timeout stale and ignores a late response after disposal', async t
   controller.abort(new DOMException('timeout', 'TimeoutError'));
   assert.equal(redraw.mock.callCount(), 2);
   usage.dispose();
-  pending.resolve(Response.json({balance_infos: []}));
+  pending.resolve(Response.json({balance_infos: [{currency: 'USD', total_balance: '0'}]}));
   await setImmediate();
   assert.equal(usage.render(theme), '');
 });

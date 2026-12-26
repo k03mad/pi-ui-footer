@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.2]
+
+### Fixed
+
+- The footer now shows the DeepSeek balance even when funds are insufficient, highlights negative balances and no longer reports missing data as zero.
+
 ## [0.4.1]
 
 ### Changed
